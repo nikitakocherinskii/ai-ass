@@ -32,3 +32,9 @@ There is no build step and no test runner yet.
 
 - `eslint.config.js` (flat config): `@eslint/js` recommended + typescript-eslint `strictTypeChecked` + `stylisticTypeChecked` with `projectService`; `.js` files are linted without type info; `eslint-config-prettier` goes last so ESLint never fights Prettier.
 - Prettier ignores `docs/` (hand-written markdown) and `pnpm-lock.yaml`.
+
+## Claude Code hooks (`.claude/settings.json`)
+
+- `PreToolUse` Bash → `.claude/hooks/guard-bash.ts` denies `rm -rf` (any flag form), force pushes and pushes to `main`/`master`. Delete files individually; push to a feature branch.
+- `PostToolUse` Edit|Write → `.claude/hooks/check-file.ts` runs Prettier on the file, then ESLint (file) + `tsc` (project) for `.ts`/`.js`; failures come back as a blocking message — fix them before moving on.
+- Hook scripts are TypeScript run by Node directly and are included in `tsconfig.json`, so they are linted/type-checked too.
