@@ -1,0 +1,54 @@
+# Automatic Claude code review on every pull request.
+# Needs the Claude GitHub App installed on the repo and the CLAUDE_CODE_OAUTH_TOKEN secret.
+name: Claude Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Or, with an API key instead of a subscription:
+          # anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          track_progress: true
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Сделай код-ревью этого pull request. Ветка PR уже лежит в рабочей директории.
+            Сначала прочитай CLAUDE.md — там правила проекта (TypeScript без транспиляции,
+            только стираемый синтаксис, импорты с расширением .ts, строгий tsconfig и т.д.).
+
+            Ищи прежде всего:
+            - баги и логические ошибки;
+            - нарушения правил из CLAUDE.md;
+            - проблемы безопасности (секреты в коде, непроверенный ввод);
+            - заметные проблемы производительности.
+            Не придирайся к форматированию — его проверяют Prettier и ESLint.
+
+            Пиши по-русски. Конкретные проблемы оставляй inline-комментариями через
+            `mcp__github_inline_comment__create_inline_comment` (с `confirmed: true`),
+            а итог — одним комментарием через `gh pr comment`. Если проблем нет, так и напиши коротко.
+            Отвечай только комментариями в GitHub, не сообщениями.
+
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"
