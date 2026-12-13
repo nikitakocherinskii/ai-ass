@@ -11,8 +11,11 @@
 
 ```sh
 pnpm install
-pnpm dev        # http://localhost:3000, перезапуск при изменениях
+cp .env.example .env   # и впиши GEMINI_API_KEY
+pnpm dev               # http://localhost:3000, перезапуск при изменениях
 ```
+
+Переменные окружения читаются из `.env` встроенным флагом Node `--env-file-if-exists` (dotenv не нужен). `.env` в git не коммитится.
 
 ## Скрипты
 
@@ -29,6 +32,8 @@ pnpm dev        # http://localhost:3000, перезапуск при измен�
 
 ```
 src/app.ts             точка входа сервера
+src/gemini.ts          клиент Gemini (@google/genai), ключ из GEMINI_API_KEY
+data/docs/             документация будущего SaaS-продукта (данные для RAG)
 eslint.config.js       ESLint (flat config, typescript-eslint strictTypeChecked)
 tsconfig.json          строгий TS-конфиг, только type-check
 .claude/settings.json  хуки Claude Code
