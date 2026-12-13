@@ -1,4 +1,4 @@
-# try-ai
+# ai-ass
 
 Минимальный HTTP-сервер на **Express 5** и **TypeScript**. TypeScript выполняется напрямую в Node.js (type stripping), без шага сборки.
 
