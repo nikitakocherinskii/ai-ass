@@ -6,6 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Minimal Express 5 server written in TypeScript (`src/app.ts`, listens on port 3000). Package manager is pnpm (`packageManager: pnpm@10.23.0`), Node >= 24, ESM (`"type": "module"`).
 
+- `src/gemini.ts` exports a shared `GoogleGenAI` client; it throws at import time if `GEMINI_API_KEY` is missing, so import it only from code paths that need Gemini.
+- Env vars come from `.env` via Node's built-in `--env-file-if-exists` in the `dev`/`start` scripts (no dotenv at runtime). `.env.example` lists the required keys — keep it in sync when adding new ones.
+
 ## Commands
 
 - `pnpm dev` — run the server in watch mode (`node --watch`, restarts on file changes)
